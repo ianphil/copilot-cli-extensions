@@ -3,7 +3,7 @@ import { joinSession } from "@github/copilot-sdk/extension";
 import { JobStore } from "./lib/job-store.mjs";
 import { JobQueue } from "./lib/job-queue.mjs";
 import { createJobServer } from "./lib/job-server.mjs";
-import { writePort, removePort } from "./lib/shared-config.mjs";
+import { writePort, removePort, readSharedConfig } from "./lib/shared-config.mjs";
 import { createEngineTools } from "./tools/engine-tools.mjs";
 
 const DEFAULT_PORT = 15211;
@@ -16,10 +16,13 @@ const log = {
   debug: (...args) => console.error("job-engine:", ...args),
 };
 
+const shared = readSharedConfig();
+const requestedPort = shared[PORT_KEY] || DEFAULT_PORT;
+
 const jobStore = new JobStore();
 const jobQueue = new JobQueue();
 const server = createJobServer(jobStore, log);
-const port = await server.start(DEFAULT_PORT);
+const port = await server.start(requestedPort);
 writePort(PORT_KEY, port);
 log.info(`listening on http://127.0.0.1:${port}`);
 
@@ -40,11 +43,25 @@ const session = await joinSession({
   tools: createEngineTools(server, jobStore, log),
 });
 
-// Subscribe to session events — route to whichever job the queue is running
+// Subscribe to session events — route to whichever job the queue is running.
+// tool.execution_start carries the tool name; tool.execution_complete does not,
+// so we correlate them via toolCallId.
+const toolCallNames = new Map();
+
+session.on("tool.execution_start", (event) => {
+  const toolCallId = event?.data?.toolCallId;
+  const toolName = event?.data?.toolName;
+  if (toolCallId && toolName) {
+    toolCallNames.set(toolCallId, toolName);
+  }
+});
+
 session.on("tool.execution_complete", (event) => {
   const activeId = jobQueue.getCurrentJobId();
   if (!activeId) return;
-  const toolName = event?.data?.toolName || "unknown";
+  const toolCallId = event?.data?.toolCallId;
+  const toolName = toolCallNames.get(toolCallId) || "unknown";
+  toolCallNames.delete(toolCallId);
   const success = event?.data?.success !== false;
   const desc = success ? `Tool ${toolName} completed successfully.` : `Tool ${toolName} failed.`;
   jobStore.addStatusItem(activeId, `Tool Executed: ${toolName}`, desc);
