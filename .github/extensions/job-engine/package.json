@@ -1,0 +1,5 @@
+{
+  "name": "copilot-job-engine-extension",
+  "private": true,
+  "type": "module"
+}
