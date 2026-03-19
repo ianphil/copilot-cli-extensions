@@ -424,7 +424,7 @@ describe("server with bindSession", () => {
     assert.equal(res.status, 202);
     assert.ok(res.body.id, "response should have an id");
     assert.ok(res.body.feed_url, "response should have a feed_url");
-    assert.ok(res.body.job_url, "response should have a job_url");
+    assert.equal(res.body.job_url, undefined, "response should not have a job_url");
     assert.equal(res.body.status, "pending");
   });
 

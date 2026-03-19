@@ -24,8 +24,8 @@ export function createApiTools(server, extDir, agentName, log) {
         const port = server.getPort();
         if (server.isRunning()) {
           const shared = readSharedConfig();
-          const jobEnginePort = shared["job-engine"];
-          const rssPort = shared["rss-feed"];
+          const jobEnginePort = shared["job_engine_port"];
+          const rssPort = shared["rss_port"];
 
           const lines = [
             `Responses API server is running on http://127.0.0.1:${port} (agent: ${agentName})`,
@@ -80,7 +80,7 @@ export function createApiTools(server, extDir, agentName, log) {
         const config = loadConfig(getConfigPath(extDir, agentName));
         const actualPort = await server.start(args.port || config.port);
         writeLockfile(lockPath, process.pid, actualPort);
-        writePort("responses", actualPort);
+        writePort("responses_port", actualPort);
         return `Responses API server restarted on http://127.0.0.1:${actualPort} (agent: ${agentName})`;
       },
     },

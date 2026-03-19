@@ -165,8 +165,7 @@ export function createChatApiServer(log) {
       if (result.status === 201) {
         const jobId = result.body.id;
         const feedUrl = rssPort ? `http://127.0.0.1:${rssPort}/feed/${jobId}` : undefined;
-        const jobUrl = `http://127.0.0.1:${jobEnginePort}/jobs/${jobId}`;
-        return jsonResponse(res, 202, build202Response(jobId, feedUrl, jobUrl));
+        return jsonResponse(res, 202, build202Response(jobId, feedUrl));
       }
 
       return jsonResponse(res, 502, {

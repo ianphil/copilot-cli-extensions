@@ -1,7 +1,7 @@
 import { approveAll } from "@github/copilot-sdk";
 import { joinSession } from "@github/copilot-sdk/extension";
 import { createRssServer } from "./lib/rss-server.mjs";
-import { writePort, removePort } from "./lib/shared-config.mjs";
+import { writePort, removePort, readSharedConfig } from "./lib/shared-config.mjs";
 import { createRssTools } from "./tools/rss-tools.mjs";
 
 const DEFAULT_PORT = 15212;
@@ -13,8 +13,11 @@ const log = {
   debug: (...args) => console.error("rss-feed:", ...args),
 };
 
+const shared = readSharedConfig();
+const requestedPort = shared[PORT_KEY] || DEFAULT_PORT;
+
 const server = createRssServer(log);
-const port = await server.start(DEFAULT_PORT);
+const port = await server.start(requestedPort);
 writePort(PORT_KEY, port);
 log.info(`listening on http://127.0.0.1:${port}`);
 

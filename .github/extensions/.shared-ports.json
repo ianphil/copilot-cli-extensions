@@ -1,5 +1,5 @@
 {
-  "responses_port": 1520,
   "job_engine_port": 1521,
-  "rss_port": 1522
+  "rss_port": 1522,
+  "responses_port": 1520
 }

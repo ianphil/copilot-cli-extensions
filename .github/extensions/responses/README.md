@@ -41,8 +41,7 @@ poll for results through the RSS feed or the job-status endpoint.
   "object": "response",
   "created_at": 1719400000,
   "status": "queued",
-  "feed_url": "http://127.0.0.1:<rss-port>/feed/job_abc123",
-  "job_url": "http://127.0.0.1:<responses-port>/v1/jobs/job_abc123"
+  "feed_url": "http://127.0.0.1:<rss-port>/feed/job_abc123"
 }
 ```
 

@@ -119,13 +119,12 @@ export function buildResponse(content, opts = {}) {
 /**
  * Build a 202 Accepted response for an LRO request.
  */
-export function build202Response(jobId, feedUrl, jobUrl) {
+export function build202Response(jobId, feedUrl) {
   return {
     id: jobId,
     object: "response",
     created_at: nowUnix(),
     status: "pending",
     feed_url: feedUrl,
-    job_url: jobUrl,
   };
 }

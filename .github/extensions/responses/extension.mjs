@@ -6,7 +6,7 @@ import { loadConfig } from "./lib/config.mjs";
 import { createLogger } from "./lib/logger.mjs";
 import { getExtensionDir, getAgentName, getLockfilePath, getConfigPath, getBreadcrumbPath } from "./lib/paths.mjs";
 import { createApiTools } from "./tools/api-tools.mjs";
-import { writePort, removePort } from "./lib/shared-config.mjs";
+import { writePort, removePort, readSharedConfig } from "./lib/shared-config.mjs";
 
 const extDir = getExtensionDir();
 const agentName = getAgentName();
@@ -23,16 +23,20 @@ const lockPath = getLockfilePath(extDir, agentName);
 migrateLegacyData(extDir, agentName);
 cleanStaleLockfile(lockPath, log);
 
+const PORT_KEY = "responses_port";
+const shared = readSharedConfig();
+const requestedPort = shared[PORT_KEY] || config.port;
+
 const server = createChatApiServer(log);
-const port = await server.start(config.port);
+const port = await server.start(requestedPort);
 writeLockfile(lockPath, process.pid, port);
-writePort("responses_port", port);
+writePort(PORT_KEY, port);
 writeStartupBreadcrumb(breadcrumbPath, "server_up", { agent: agentName, port });
 log.info(`listening on http://127.0.0.1:${port} (agent=${agentName})`);
 
 function cleanup() {
   server.stop();
-  removePort("responses_port");
+  removePort(PORT_KEY);
   removeLockfile(lockPath);
 }
 
