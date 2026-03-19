@@ -1,0 +1,24 @@
+{
+  "version": "0.1.0",
+  "source": "jplane/copilot-cli-extensions",
+  "channel": "main",
+  "extensions": {
+    "job-engine": {
+      "version": "0.1.0",
+      "path": ".github/extensions/job-engine",
+      "description": "In-memory job store and background execution engine — queues, tracks, and executes Copilot agent tasks via HTTP API"
+    },
+    "responses": {
+      "version": "0.1.0",
+      "path": ".github/extensions/responses",
+      "description": "OpenAI Responses API–compatible HTTP gateway with LRO — accepts prompts, proxies to job engine, returns 202 with job ID"
+    },
+    "rss-feed": {
+      "version": "0.1.0",
+      "path": ".github/extensions/rss-feed",
+      "description": "RSS 2.0 status feeds for job progress — transforms job-engine events into subscribable XML feeds"
+    }
+  },
+  "skills": {},
+  "packages": []
+}
